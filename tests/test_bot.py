@@ -1,4 +1,4 @@
-import asyncio, hashlib, hmac, json, os, subprocess, sys, time
+import asyncio, hashlib, hmac, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -153,10 +153,14 @@ def test_api(js):
 
 
 def test_menu_and_links():
-    cfg = {"webapp": SITE, "ad": True, "main_app": False}
+    cfg = {"webapp": SITE, "ad": True, "main_app": False, "server": True}
     rows = main.menu(cfg).inline_keyboard
     assert rows[0][0].web_app.url == SITE and rows[-1][0].url == main.AD_URL
     assert main.menu({**cfg, "ad": False}).inline_keyboard[-1][0].callback_data == "link"
+    plain = main.menu({**cfg, "server": False}).inline_keyboard
+    assert len(plain) == 2 and plain[0][0].web_app.url == SITE and plain[1][0].url == main.AD_URL
+    assert len(main.SHORT) <= 120 and len(main.DESCRIPTION + main.AD_TEXT) <= 512
+    assert not config.load(Path("нет"), {})["server"] and config.load(Path("нет"), {"API": "1"})["server"]
     assert main.request_link(cfg, "bot", "abc") == "https://t.me/bot?start=abc"
     assert main.request_link({**cfg, "main_app": True}, "bot", "abc") == "https://t.me/bot?startapp=abc"
     assert main.add_query(SITE + "?a=1", "z", "q") == SITE + "?a=1&z=q"
@@ -166,6 +170,7 @@ def test_no_token_no_start(tmp_path):
     assert config.load(tmp_path / "none", {})["token"] == ""
     env = {k: v for k, v in os.environ.items() if k != "BOT_TOKEN"}
     env["PYTHONIOENCODING"] = "utf-8"
-    assert not (ROOT / "bot" / ".env").exists()
-    r = subprocess.run([sys.executable, "bot/main.py"], cwd=ROOT, env=env, capture_output=True, timeout=60)
+    # Копия без .env: настоящий токен на этом компьютере тест не должен трогать
+    shutil.copytree(ROOT / "bot", tmp_path / "bot", ignore=shutil.ignore_patterns(".env", "*.db", "*.log", "__pycache__"))
+    r = subprocess.run([sys.executable, "bot/main.py"], cwd=tmp_path, env=env, capture_output=True, timeout=60)
     assert r.returncode == 1 and "BOT_TOKEN" in r.stderr.decode("utf-8")

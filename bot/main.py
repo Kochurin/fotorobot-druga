@@ -1,4 +1,7 @@
-"""Бот «Фоторобот друга»: открывает Mini App и доставляет ответы владельцу.
+"""Бот «Фоторобот друга»: открывает Mini App.
+
+Без сервера (API=0) всё живёт на ссылках, бот ничего о людях не хранит.
+С сервером (API=1) бот сам доставляет ответы друзей владельцу.
 
 python bot/main.py     нужен BOT_TOKEN в bot/.env (см. bot/.env.example)
 """
@@ -9,7 +12,7 @@ from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.exceptions import TelegramAPIError
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message, WebAppInfo
+from aiogram.types import BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
 
 try:
     from . import config
@@ -28,6 +31,15 @@ HELP = (ABOUT + "\n\nПолучи свою ссылку и отправь дру
         "первым их увидишь ты и сам решишь, что попадёт в плакат. Обидный портрет можно удалить, "
         "а отправителя заблокировать.\n\n/link моя ссылка\n/delete удалить мои данные")
 
+HELP_LINKS = (ABOUT + "\n\n1. Открой приложение и нажми «Попросить друзей»\n"
+              "2. Отправь ссылку друзьям, лучше каждому лично\n"
+              "3. Друг пришлёт ссылку с портретом. Нажми на неё или вставь сообщение в поле «Получить ответ»\n\n"
+              "Что попадёт в плакат, решаешь ты. Портреты лежат в приложении, бот их не хранит. "
+              "Удалить всё можно кнопкой в самом приложении.")
+SHORT = "Друзья собирают твоё лицо по памяти, без фото. Из версий выходит плакат «Разыскивается». От SkyrimVPN"
+DESCRIPTION = ("Отправь друзьям ссылку. Каждый за 40 секунд соберёт твоё лицо из нарисованных деталей. "
+               "Портрет первым увидишь ты и сам решишь, что попадёт в плакат.")
+
 
 def add_query(url, key, value):
     p = urlsplit(url)
@@ -39,9 +51,11 @@ def ad_row(cfg):
     return [[InlineKeyboardButton(text="SkyrimVPN: 3 дня бесплатно (реклама)", url=AD_URL)]] if cfg["ad"] else []
 
 
-def menu(cfg, url=None, text="Открыть мою папку"):
-    rows = [[InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url or cfg["webapp"]))],
-            [InlineKeyboardButton(text="Моя ссылка для друзей", callback_data="link")]]
+def menu(cfg, url=None, text=None):
+    text = text or ("Открыть мою папку" if cfg["server"] else "Открыть Фоторобот")
+    rows = [[InlineKeyboardButton(text=text, web_app=WebAppInfo(url=url or cfg["webapp"]))]]
+    if cfg["server"]:
+        rows.append([InlineKeyboardButton(text="Моя ссылка для друзей", callback_data="link")])
     return InlineKeyboardMarkup(inline_keyboard=rows + ad_row(cfg))
 
 
@@ -66,7 +80,7 @@ def make_router(cfg, store, username):
     @router.message(CommandStart())
     async def start(message: Message, command: CommandObject):
         rid = command.args or ""
-        if RID.fullmatch(rid):
+        if cfg["server"] and RID.fullmatch(rid):
             try:
                 owner = store.owner_of(rid, message.from_user.id)
             except Refused as e:
@@ -80,7 +94,10 @@ def make_router(cfg, store, username):
 
     @router.message(Command("help"))
     async def help_(message: Message):
-        await message.answer(HELP + ad, reply_markup=menu(cfg))
+        await message.answer((HELP if cfg["server"] else HELP_LINKS) + ad, reply_markup=menu(cfg))
+
+    if not cfg["server"]:
+        return router
 
     @router.message(Command("link"))
     async def link(message: Message):
@@ -119,16 +136,30 @@ def make_notify(cfg, bot):
     return notify
 
 
+async def describe(bot, cfg):
+    """Команды, описания и кнопка меню: задаются из кода при каждом запуске."""
+    commands = [("start", "Начать"), ("help", "Как это работает")]
+    if cfg["server"]:
+        commands += [("link", "Моя ссылка для друзей"), ("delete", "Удалить мои данные")]
+    ad = AD_TEXT if cfg["ad"] else ""
+    try:
+        await bot.set_my_commands([BotCommand(command=c, description=d) for c, d in commands])
+        await bot.set_my_short_description(SHORT if cfg["ad"] else SHORT.replace(". От SkyrimVPN", ""))
+        await bot.set_my_description(DESCRIPTION + ad)
+        await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(text="Открыть", web_app=WebAppInfo(url=cfg["webapp"])))
+    except TelegramAPIError as e:  # лимит на смену описаний не должен мешать запуску
+        logging.warning("описание не обновлено: %s", type(e).__name__)
+
+
 async def serve(cfg):
-    store = Store(cfg["db"])
+    store = Store(cfg["db"] if cfg["server"] else ":memory:")
     bot = Bot(cfg["token"])
     me = await bot.get_me()
     dp = Dispatcher()
     dp.include_router(make_router(cfg, store, me.username))
-    await bot.set_my_commands([BotCommand(command="start", description="Начать"),
-                               BotCommand(command="link", description="Моя ссылка для друзей"),
-                               BotCommand(command="help", description="Как это работает"),
-                               BotCommand(command="delete", description="Удалить мои данные")])
+    await describe(bot, cfg)
+    if not cfg["server"]:
+        return await dp.start_polling(bot)
     app = make_app(store, cfg["token"], cfg["webapp"], lambda rid: request_link(cfg, me.username, rid), make_notify(cfg, bot))
     runner = web.AppRunner(app)
     await runner.setup()

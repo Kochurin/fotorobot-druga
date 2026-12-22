@@ -73,6 +73,7 @@ function adBlock(big) {
 function footer() {
   const ad = CFG.ad ? el('p', { cls: 'ad' }, 'Реклама: проект сделали в SkyrimVPN, ', el('a', { href: adUrl, target: '_blank', rel: 'noopener' }, '3 дня бесплатно в Telegram')) : null;
   return el('footer', { cls: 'foot' },
+    tg.app ? null : el('p', {}, 'Есть и в Telegram: ', el('a', { href: 'https://t.me/fotorobot_druga_bot', target: '_blank', rel: 'noopener' }, '@fotorobot_druga_bot')),
     el('details', {}, el('summary', {}, 'Кто увидит портреты'),
       el('p', {}, CFG.api && tg.online() ? 'Ответы друзей доставляет бот, они лежат на его сервере до удаления. Кнопка «Удалить всё» стирает их.' : 'Портреты лежат в самих ссылках и в твоём браузере, у сайта нет сервера с лицами. Ленты и поиска людей тоже нет.'),
       el('p', {}, 'Кто получил ссылку с портретом, тот может его открыть. Поэтому друг отправляет ответ лично, а в плакат идёт только то, что отметит владелец.'),

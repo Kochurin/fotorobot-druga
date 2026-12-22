@@ -4,7 +4,7 @@
 
 [![Реклама: SkyrimVPN, 3 дня бесплатно в Telegram. Попробовать](docs/vpn.png)](https://t.me/SkyrimVPN_bot?start=fotorobot_github)
 
-## [Попробовать](https://kochurin.github.io/fotorobot-druga/?ot=github)
+## [Попробовать](https://kochurin.github.io/fotorobot-druga/?ot=github) · [в Telegram](https://t.me/fotorobot_druga_bot)
 
 <img src="docs/plakat.png" width="420" alt="Пример плаката: семь нарисованных версий одного человека с подписями друзей">
 
@@ -55,7 +55,7 @@ python tests/mini.py
 
 ## Telegram-бот
 
-Код в [`bot/`](bot/README.md): открывает Mini App, проверяет подпись `initData`, сам доставляет ответы, удаляет данные и блокирует отправителей. Живого бота пока нет.
+Код в [`bot/`](bot/README.md): открывает Mini App, проверяет подпись `initData`, а с сервером сам доставляет ответы, удаляет данные и блокирует отправителей. Бот [@fotorobot_druga_bot](https://t.me/fotorobot_druga_bot) пока работает без сервера: открывает приложение, ответы люди пересылают сами.
 
 ## Лицензии
 
