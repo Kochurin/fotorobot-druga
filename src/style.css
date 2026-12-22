@@ -1,0 +1,101 @@
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela-cyr.woff2) format("woff2");font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Dela Gothic One";src:url(fonts/dela-lat.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-cyr.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Golos Text";src:url(fonts/golos-lat.woff2) format("woff2");font-weight:400 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+:root{--y:#ffd21f;--ink:#17130f;--red:#d42a16;--w:#fff;--b:3px solid var(--ink);
+--top:calc(env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));--bot:max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px))}
+*{box-sizing:border-box}
+html{background:var(--y);color:var(--ink);font:500 17px/1.45 "Golos Text",system-ui,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh}
+h1,h2{font-family:"Dela Gothic One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(28px,8.2vw,60px)}
+h2{font-size:clamp(22px,5.4vw,32px)}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid #2a55a8;outline-offset:2px}
+#app{max-width:1080px;margin:0 auto;padding:calc(16px + var(--top)) 16px calc(24px + var(--bot))}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 20px;background:var(--w);border:var(--b);font-weight:700;text-align:center;text-decoration:none;line-height:1.2}
+.btn.main{background:var(--ink);color:var(--y);min-height:60px;font-size:19px;width:100%}
+.btn:hover{background:#fff3b8}.btn.main:hover{background:#3a322a}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;padding:12px 4px;min-height:44px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>.btn{flex:1 1 140px}
+.field{display:block;font-weight:700}
+.field input{display:block;width:100%;min-height:54px;margin-top:6px;padding:10px 14px;background:var(--w);border:var(--b);border-radius:0;font-size:18px;font-weight:600}
+.field input::placeholder{color:#6d665c;font-weight:500}
+.stack{display:grid;gap:14px;align-content:start}
+.small{font-size:15px}
+/* Реклама */
+.vpn{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--ink);color:#fff;padding:8px 10px 8px 12px;margin-bottom:16px}
+.vpn img{display:block}.vpn p{display:grid;line-height:1.2;font-size:14px}.vpn b{font:400 18px/1.15 "Dela Gothic One",Impact,sans-serif}.vpn small{font-size:12px;color:#d9d2c6}
+.vpn .btn{min-height:46px;padding:6px 14px;background:var(--y);color:var(--ink);border-color:var(--y);font-size:16px}
+.vpn.big{grid-template-columns:auto 1fr;padding:18px;gap:14px 18px;margin:6px 0}.vpn.big p{font-size:17px;gap:3px}.vpn.big b{font-size:28px}.vpn.big .btn{grid-column:1/-1;min-height:54px;font-size:18px}
+/* Главная */
+.home{display:grid;gap:18px}
+.sheet{background:var(--w);border:var(--b);position:relative}
+.wanted{display:grid;grid-template-columns:repeat(3,1fr);border:var(--b);background:var(--ink);gap:3px}
+.wanted div{aspect-ratio:1/1.02;overflow:hidden}.wanted svg{width:100%;display:block}
+@media(min-width:800px){.home{grid-template-columns:1fr 1.05fr;gap:48px;align-items:center;min-height:calc(100dvh - 240px)}.home .wanted{order:2}}
+.foot{margin-top:34px;padding-top:14px;border-top:var(--b);display:grid;gap:8px;font-size:15px}
+.foot summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+.foot details p{margin:0 0 10px;max-width:68ch}
+.foot .ad{padding:8px 0}
+/* Сборка */
+.maker{position:fixed;inset:0;padding:calc(8px + var(--top)) 0 var(--bot);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--y);max-width:none}
+.clock{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:0 12px 8px}
+.clock b{font:400 34px/1 "Dela Gothic One",Impact,sans-serif;min-width:1.7em;font-variant-numeric:tabular-nums}
+.bar{height:14px;border:var(--b);background:var(--w)}.bar i{display:block;height:100%;background:var(--ink);transform-origin:left}
+.hot b{color:#a51606}.hot .bar i{background:var(--red)}
+.clock .btn{min-height:46px;padding:6px 18px;background:var(--ink);color:var(--y)}
+.stage{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden;background:var(--w);border-block:var(--b)}
+.stage>.face{height:100%;width:100%;min-height:0}.stage .face svg{height:100%;width:100%;display:block}
+.stage [data-cat]{cursor:pointer}
+.pad{position:absolute;display:grid;gap:6px;top:50%;transform:translateY(-50%)}
+.pad.l{left:8px}.pad.r{right:8px}
+.pad button,.dice{width:48px;height:46px;padding:0;background:var(--w);border:var(--b);display:grid;place-items:center}
+.pad button:hover,.dice:hover{background:#fff3b8}.pad svg,.dice svg{width:26px;height:26px}
+.pad button:disabled{opacity:.3}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:var(--ink)}
+.tabs::-webkit-scrollbar,.opts::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:46px;padding:0 14px;background:none;border:0;color:#fff;font-weight:700;font-size:16px}
+.tabs button[aria-selected=true]{background:var(--y);color:var(--ink)}
+.tray{background:var(--y);padding:8px 0 10px}
+.opts{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,68px);grid-auto-columns:76px;gap:6px;overflow-x:auto;padding:3px 12px;scrollbar-width:none}
+.opts button{padding:0;background:var(--w);border:2px solid var(--ink);overflow:hidden;display:grid;place-items:center}
+.opts button svg{width:100%;height:100%;display:block;pointer-events:none}
+.opts button[aria-pressed=true]{outline:4px solid var(--red);outline-offset:-3px}
+.dots{display:flex;gap:6px;overflow-x:auto;padding:0 12px 6px;scrollbar-width:none;min-height:46px;align-items:center}
+.dots button{flex:none;width:40px;height:40px;border:var(--b);border-radius:50%;padding:0}
+.dots button[aria-pressed=true]{box-shadow:0 0 0 3px var(--y),0 0 0 6px var(--ink)}
+@media(max-height:620px){.opts{grid-template-rows:62px}.pad button,.dice{height:42px}}
+@media(min-width:800px){.maker{grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr);grid-template-rows:auto auto minmax(0,1fr)}
+.clock{grid-column:1/-1;padding:4px 20px 12px}.stage{grid-row:2/4;border-right:var(--b)}
+.tabs{flex-wrap:wrap;border-top:var(--b)}.tray{overflow-y:auto}.opts{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-columns:auto;grid-auto-rows:92px;overflow:visible}.dots{flex-wrap:wrap;padding-top:4px}}
+/* Экраны с одним портретом */
+.one{max-width:520px;margin:0 auto;display:grid;gap:16px}
+.portrait{background:var(--w);border:var(--b);overflow:hidden;max-height:42dvh;display:grid}
+.portrait svg{width:100%;height:100%;max-height:42dvh;display:block}
+.back{aspect-ratio:1/1;max-height:44dvh;background:repeating-linear-gradient(45deg,var(--ink) 0 14px,#2b251f 14px 28px);display:grid;place-items:center;color:var(--y);font:400 90px/1 "Dela Gothic One",Impact,sans-serif;border:var(--b);width:100%}
+@media(max-width:500px){.portrait{max-height:40dvh}.portrait svg{max-height:40dvh}.home .stack{gap:12px}#app:not(.maker){padding-top:calc(10px + var(--top))}.vpn{margin-bottom:12px}.vpn.big{margin-bottom:0}}
+/* Папка */
+.case{display:grid;gap:26px}
+.panel{background:var(--w);border:var(--b);padding:16px;display:grid;gap:12px}
+.panel .btn.main{min-height:56px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;list-style:none;margin:0;padding:0}
+@media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}}
+.card{background:var(--w);border:var(--b);display:grid;grid-template-rows:auto auto;align-content:start;min-width:0}
+.card .pic{padding:0;border:0;border-bottom:var(--b);background:#9fd3ff;aspect-ratio:1/1.05;overflow:hidden;width:100%;display:block}
+.card .pic svg{width:100%;display:block}.card .pic.back{aspect-ratio:1/1.05;max-height:none;font-size:54px;border:0;border-bottom:var(--b);display:grid}
+.card .who{padding:8px 10px 0;font-weight:700;overflow-wrap:anywhere;line-height:1.2}
+.card label{display:flex;gap:10px;align-items:center;min-height:46px;padding:0 10px;font-weight:600}
+.card input[type=checkbox]{width:24px;height:24px;accent-color:var(--ink);flex:none}
+.sticky{position:sticky;bottom:calc(10px + var(--bot));z-index:2}
+.poster img{width:100%;height:auto;display:block;border:var(--b)}
+.poster{display:grid;gap:18px}@media(min-width:800px){.poster{grid-template-columns:minmax(0,480px) 1fr;gap:36px;align-items:start}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .btn{min-height:46px;padding:6px 14px}.chips [aria-pressed=true]{background:var(--ink);color:var(--y)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(20px + var(--bot));margin:0 auto;max-width:420px;background:var(--ink);color:#fff;padding:14px 18px;font-weight:600;text-align:center;opacity:0;visibility:hidden;transition:opacity .18s;z-index:9;pointer-events:none}
+#toast.on{opacity:1;visibility:visible}
+@media(prefers-reduced-motion:no-preference){.stamp{animation:stamp .28s cubic-bezier(.2,1.3,.4,1)}@keyframes stamp{from{transform:scale(1.25) rotate(-3deg);opacity:0}}}
