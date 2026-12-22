@@ -2,11 +2,11 @@
 
 Друзья по памяти, без фото, за 40 секунд собирают твоё лицо. Из их версий получается плакат «Разыскивается: 7 версий меня».
 
-[![Реклама: SkyrimVPN, 3 дня бесплатно в Telegram. Попробовать](docs/vpn.png)](https://t.me/SkyrimVPN_bot?start=fotorobot_github)
-
 ## [Попробовать](https://kochurin.github.io/fotorobot-druga/?ot=github) · [в Telegram](https://t.me/fotorobot_druga_bot)
 
 <img src="docs/plakat.png" width="420" alt="Пример плаката: семь нарисованных версий одного человека с подписями друзей">
+
+[![Реклама: SkyrimVPN, 3 дня бесплатно в Telegram. Попробовать](docs/vpn.png)](https://t.me/SkyrimVPN_bot?start=fotorobot_github)
 
 Подписи на примере выдуманы, лица собраны кнопкой «Случайно».
 
