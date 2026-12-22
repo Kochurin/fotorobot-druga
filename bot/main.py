@@ -10,7 +10,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 from aiohttp import web
 from aiogram import Bot, Dispatcher, F, Router
-from aiogram.exceptions import TelegramAPIError
+from aiogram.exceptions import TelegramAPIError, TelegramNetworkError
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import BotCommand, CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, MenuButtonWebApp, Message, WebAppInfo
 
@@ -154,7 +154,13 @@ async def describe(bot, cfg):
 async def serve(cfg):
     store = Store(cfg["db"] if cfg["server"] else ":memory:")
     bot = Bot(cfg["token"])
-    me = await bot.get_me()
+    while True:  # при включении компьютера сеть появляется не сразу
+        try:
+            me = await bot.get_me()
+            break
+        except TelegramNetworkError:
+            logging.warning("нет связи с Telegram, повтор через 15 секунд")
+            await asyncio.sleep(15)
     dp = Dispatcher()
     dp.include_router(make_router(cfg, store, me.username))
     await describe(bot, cfg)
